@@ -230,8 +230,10 @@ def show_ai_assistant(app: InsightForgeApp):
             with st.chat_message(message["role"]):
                 st.markdown(message["content"])
         
-        # Chat input
-        if prompt := st.chat_input("Ask a question about your business data..."):
+        # Chat input, or a question picked with a Quick Questions button
+        typed = st.chat_input("Ask a question about your business data...")
+        prompt = typed or st.session_state.pop("pending_question", None)
+        if prompt:
             # Add user message
             st.session_state.messages.append({"role": "user", "content": prompt})
             with st.chat_message("user"):
@@ -270,7 +272,8 @@ def show_ai_assistant(app: InsightForgeApp):
     for i, question in enumerate(quick_questions):
         with cols[i % 3]:
             if st.button(question, key=f"quick_{i}"):
-                st.session_state.messages.append({"role": "user", "content": question})
+                # Answered by the chat code above on the next run
+                st.session_state.pending_question = question
                 st.rerun()
 
 
